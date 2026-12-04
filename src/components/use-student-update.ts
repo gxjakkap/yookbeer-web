@@ -7,6 +7,7 @@ import {
 	updateStudent,
 } from "@/app/(authorized)/admin/actions"
 import { useToast } from "@/hooks/use-toast"
+import { shrinkImage } from "@/lib/shrink-image"
 
 import {
 	ALLOWED_EXTENSIONS,
@@ -32,12 +33,19 @@ export function useStudentUpdate(data: YookbeerColumn) {
 		startTransition(async () => {
 			try {
 				if (imageFile) {
-					const ext =
+					let ext =
 						mimeToExtension(imageFile.type) ?? (getExtension(imageFile.name) as AllowedExtension)
 
 					if (!ext || !ALLOWED_EXTENSIONS.includes(ext)) {
 						toast({ title: "Use a JPG, PNG or WebP photo", variant: "destructive" })
 						return
+					}
+
+					// phone photos are often several MB; the profile page shows them at most 500px wide
+					const shrunk = await shrinkImage(imageFile)
+					if (shrunk !== imageFile) {
+						imageFile = shrunk
+						ext = mimeToExtension(shrunk.type) as AllowedExtension
 					}
 
 					// step 1: get presigned PUT URL from server
