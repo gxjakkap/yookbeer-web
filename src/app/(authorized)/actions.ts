@@ -25,8 +25,12 @@ const S3 = new S3Client({
 export async function getPresignedURLForYookbeerPic(imgName: string) {
 	const session = await auth()
 	if (!session || !isAuthorized(session.user.role || Roles.UNAUTHORIZED)) return ""
+	// Sign as of the start of the current hour so every request in that hour gets the
+	// same URL and the browser cache can hit. Expiry covers the rest of the hour + 1h.
+	const hourStart = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000)
 	const url = await getSignedUrl(S3, new GetObjectCommand({ Bucket: "yookbeer", Key: `${imgName}` }), {
-		expiresIn: 3600,
+		signingDate: hourStart,
+		expiresIn: 7200,
 	})
 	return url
 }
