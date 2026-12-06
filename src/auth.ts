@@ -4,6 +4,7 @@ import NextAuth, { type DefaultSession } from "next-auth"
 // biome-ignore lint/correctness/noUnusedImports: <used in delcare module below>
 import type { DefaultJWT } from "next-auth/jwt"
 import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id"
+import { cache } from "react"
 
 import { authConfig } from "./auth.config"
 import { db } from "./db"
@@ -31,6 +32,13 @@ async function fetchEntraPhoto(accessToken: string) {
 		return null
 	}
 }
+
+// the JWT is only issued at sign-in, so read the role from the DB to pick up invite redeems
+// and admin role changes without a re-login. cache() dedupes the lookup within one render.
+const getRole = cache(async (id: string) => {
+	const [u] = await db.select({ role: users.role }).from(users).where(eq(users.id, id)).limit(1)
+	return u?.role
+})
 
 declare module "next-auth/jwt" {
 	interface JWT {
@@ -107,6 +115,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 		jwt: async ({ token, user }) => {
 			if (user) {
 				token.role = user.role
+			} else if (token.sub) {
+				token.role = (await getRole(token.sub)) ?? undefined
 			}
 			return token
 		},
