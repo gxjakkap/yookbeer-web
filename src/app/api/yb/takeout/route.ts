@@ -1,9 +1,9 @@
-import { eq } from "drizzle-orm"
 import { NextResponse } from "next/server"
 import { createZodRoute } from "next-zod-route"
 import { z } from "zod"
 import { db } from "@/db"
 import { apiKey } from "@/db/schema"
+import { validApiKey } from "@/lib/api-key"
 import { TAKEOUT_EXPORTABLE } from "@/lib/const"
 import { actionLog, LogAction } from "@/lib/log"
 import { takeout } from "@/lib/takeout"
@@ -29,7 +29,7 @@ export const POST = createZodRoute()
 				})
 			}
 
-			const [apiU] = await db.select().from(apiKey).where(eq(apiKey.key, key)).limit(1)
+			const [apiU] = await db.select().from(apiKey).where(validApiKey(key)).limit(1)
 
 			if (!apiU) {
 				return new NextResponse(JSON.stringify({ status: 403, err: "Forbidden" }), { status: 403 })

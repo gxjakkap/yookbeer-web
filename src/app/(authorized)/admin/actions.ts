@@ -230,7 +230,7 @@ export const deleteAPIKey = adminProcedure
 	.handler(async ({ ctx, input }) => {
 		const [targetKey] = await db.select().from(apiKey).where(eq(apiKey.id, input.id)).limit(1)
 		if (!targetKey) throw new Error(`DELETEPIKEY_ACT: Target API key with id ${input.id} not found.`)
-		if (targetKey.owner !== ctx.session.user.id && !isSuperAdmin(ctx.session.user.id || Roles.USER))
+		if (targetKey.owner !== ctx.session.user.id && !isSuperAdmin(ctx.session.user.role || Roles.USER))
 			throw new ForbiddenError()
 		await db.delete(apiKey).where(eq(apiKey.id, input.id))
 		void actionLog({
@@ -252,7 +252,7 @@ export const editAPIKey = adminProcedure
 	.handler(async ({ ctx, input }) => {
 		const [targetKey] = await db.select().from(apiKey).where(eq(apiKey.id, input.id)).limit(1)
 		if (!targetKey) throw new Error(`EDITAPIKEY_ACT: Target API key with id ${input.id} not found.`)
-		if (targetKey.owner !== ctx.session.user.id && !isSuperAdmin(ctx.session.user.id || Roles.USER))
+		if (targetKey.owner !== ctx.session.user.id && !isSuperAdmin(ctx.session.user.role || Roles.USER))
 			throw new ForbiddenError()
 		await db.update(apiKey).set(input.data).where(eq(apiKey.id, input.id))
 		void actionLog({
