@@ -121,7 +121,7 @@ export default async function StudentProfilePage({ params }: Props) {
 								maxWidth: "100%",
 								maxHeight: "450px",
 							}}
-							priority
+							preload
 							unoptimized
 						/>
 					) : (
