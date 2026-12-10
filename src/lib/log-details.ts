@@ -135,6 +135,17 @@ export function apiKeyEditedRows(details: string): DetailRow[] | null {
 	]
 }
 
+export function calendarFeedRows(details: string): DetailRow[] | null {
+	const parsed = parseJson<{ name?: string; owner?: string; expiresAt?: string | null }>(details)
+	if (!parsed?.name) return null
+
+	return [
+		{ label: "Feed name", value: parsed.name },
+		...(parsed.owner ? [{ label: "Owner ID", value: parsed.owner }] : []),
+		{ label: "Expires", value: parsed.expiresAt ? formatDateTime(new Date(parsed.expiresAt)) : "Never" },
+	]
+}
+
 export function reportStatusRows(details: string): DetailRow[] | null {
 	const parsed = parseJson<{ report?: number; from?: ReportStatus; to?: ReportStatus }>(details)
 	if (!parsed?.report || !parsed.from || !parsed.to) return null

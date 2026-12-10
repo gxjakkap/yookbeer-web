@@ -12,6 +12,7 @@ import {
 	apiKeyCreatedRows,
 	apiKeyDeletedRows,
 	apiKeyEditedRows,
+	calendarFeedRows,
 	type DetailRow,
 	editDiff,
 	formatDateTime,
@@ -34,6 +35,8 @@ const ROW_FORMATTERS: Partial<Record<LogAction, (details: string) => DetailRow[]
 	[LogAction.DELETE_API_KEY]: apiKeyDeletedRows,
 	[LogAction.EDIT_API_KEY]: apiKeyEditedRows,
 	[LogAction.EDIT_REPORT_STATUS]: reportStatusRows,
+	[LogAction.CREATE_CALENDAR_FEED]: calendarFeedRows,
+	[LogAction.DELETE_CALENDAR_FEED]: calendarFeedRows,
 }
 
 interface LogDetailPageProps {

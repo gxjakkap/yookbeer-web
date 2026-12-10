@@ -20,6 +20,8 @@ export enum LogAction {
 	LOGIN = "login",
 	CLAIM_INVITE_FAILED = "claim_invite_failed",
 	EDIT_REPORT_STATUS = "edit_report_status",
+	CREATE_CALENDAR_FEED = "create_calendar_feed",
+	DELETE_CALENDAR_FEED = "delete_calendar_feed",
 }
 
 interface LogArgs {

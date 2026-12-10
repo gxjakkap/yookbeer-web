@@ -18,6 +18,7 @@ export const config = {
 		"/std/:path*",
 		"/not-attending",
 		"/admin/:path*",
+		"/birthdays",
 		"/noaccess",
 		"/invite/:path*",
 	],

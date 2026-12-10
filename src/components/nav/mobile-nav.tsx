@@ -91,6 +91,14 @@ export function MobileNav({ role, user }: MobileNavProps) {
 							Search
 						</MobileLink>
 
+						<MobileLink
+							href="/birthdays"
+							onOpenChange={setOpen}
+							isActive={pathname.startsWith("/birthdays")}
+						>
+							Birthdays
+						</MobileLink>
+
 						{!!role && isAdmin(role) && (
 							<>
 								<MobileLink
