@@ -5,6 +5,7 @@ import { z } from "zod"
 import { getPresignedURLForYookbeerPic } from "@/app/(authorized)/actions"
 import { db } from "@/db"
 import { apiKey, students } from "@/db/schema"
+import { validApiKey } from "@/lib/api-key"
 
 const paramsSchema = z.object({
 	id: z.string(),
@@ -19,7 +20,7 @@ export const GET = createZodRoute()
 			return new NextResponse(JSON.stringify({ status: 401, err: "Missing API Key" }), { status: 401 })
 		}
 
-		const apiQ = await db.select().from(apiKey).where(eq(apiKey.key, key)).limit(1)
+		const apiQ = await db.select().from(apiKey).where(validApiKey(key)).limit(1)
 
 		if (apiQ.length < 1) {
 			return new NextResponse(JSON.stringify({ status: 403, err: "Forbidden" }), { status: 403 })

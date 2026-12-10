@@ -4,6 +4,7 @@ import { createZodRoute } from "next-zod-route"
 import { z } from "zod"
 import { db } from "@/db"
 import { apiKey, thirtyeight } from "@/db/schema"
+import { validApiKey } from "@/lib/api-key"
 
 const bodySchema = z.object({
 	email: z.string().email(),
@@ -19,7 +20,7 @@ export const POST = createZodRoute()
 			return new NextResponse(JSON.stringify({ status: 401, err: "Missing API Key" }), { status: 401 })
 		}
 
-		const apiQ = await db.select().from(apiKey).where(eq(apiKey.key, key)).limit(1)
+		const apiQ = await db.select().from(apiKey).where(validApiKey(key)).limit(1)
 
 		if (apiQ.length < 1) {
 			return new NextResponse(JSON.stringify({ status: 403, err: "Forbidden" }), { status: 403 })
