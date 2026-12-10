@@ -140,6 +140,11 @@ export function Navbar({ role, session }: NavbarProps) {
 							})}
 						/>
 						<NavbarChild href="/search" text="Search" isActive={pathname.startsWith("/search")} />
+						<NavbarChild
+							href="/birthdays"
+							text="Birthdays"
+							isActive={pathname.startsWith("/birthdays")}
+						/>
 						{!!role && isAdmin(role) && (
 							<>
 								<NavbarChild

@@ -96,6 +96,19 @@ export const apiKey = pgTable("api_key", {
 		.references(() => users.id, { onDelete: "cascade" }),
 })
 
+export const calendarFeeds = pgTable("calendar_feed", {
+	id: integer("id").generatedAlwaysAsIdentity().primaryKey(),
+	userId: text("user_id")
+		.notNull()
+		.references(() => users.id, { onDelete: "cascade" }),
+	name: varchar("name", { length: 50 }).notNull(),
+	// SHA-256 hex of the token; the token itself is only shown once at creation.
+	tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+	expiresAt: timestamp("expires_at", { withTimezone: true }),
+	lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+	createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+})
+
 export const users = pgTable("user", {
 	id: text("id")
 		.primaryKey()

@@ -1,12 +1,13 @@
-import { eq, sql } from "drizzle-orm"
+import { desc, eq, sql } from "drizzle-orm"
 import { auth } from "@/auth"
 import { AdminAPIKeyTable } from "@/components/table/admin-apikey-table"
 import { AdminInviteTable } from "@/components/table/admin-invite-table"
 import { AdminUserTable } from "@/components/table/admin-users-table"
+import { CalendarFeedTable } from "@/components/table/calendar-feed-table"
 import TakeoutForm from "@/components/takeout-form"
 import { VersionInfo } from "@/components/version-info"
 import { db } from "@/db"
-import { apiKey, invite, users } from "@/db/schema"
+import { apiKey, calendarFeeds, invite, users } from "@/db/schema"
 
 function AdminSection({
 	title,
@@ -47,6 +48,23 @@ export default async function Admin() {
 		)
 	const apiKeyRes = await db.select().from(apiKey)
 	const inviteCodeRes = await db.select().from(invite)
+	const calendarFeedRows = await db
+		.select({
+			id: calendarFeeds.id,
+			name: calendarFeeds.name,
+			createdAt: calendarFeeds.createdAt,
+			expiresAt: calendarFeeds.expiresAt,
+			lastUsedAt: calendarFeeds.lastUsedAt,
+			ownerName: users.name,
+			ownerEmail: users.email,
+		})
+		.from(calendarFeeds)
+		.innerJoin(users, eq(users.id, calendarFeeds.userId))
+		.orderBy(desc(calendarFeeds.createdAt))
+	const calendarFeedData = calendarFeedRows.map(({ ownerName, ownerEmail, ...feed }) => ({
+		...feed,
+		owner: ownerName ?? ownerEmail,
+	}))
 
 	const inviter = await db
 		.select({ id: users.id, name: users.name })
@@ -91,6 +109,12 @@ export default async function Admin() {
 			</AdminSection>
 			<AdminSection title="API keys" description="Keys for the yookbeer API">
 				<AdminAPIKeyTable data={apiKeyData} />
+			</AdminSection>
+			<AdminSection
+				title="Birthday calendar feeds"
+				description="Every user's calendar feed links. Deleting one stops its subscribers from updating."
+			>
+				<CalendarFeedTable data={calendarFeedData} showOwner />
 			</AdminSection>
 			<AdminSection title="Takeout" description="Export student data as CSV or JSON">
 				<TakeoutForm />
